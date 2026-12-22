@@ -10,7 +10,7 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@next/third-parties": "^15.5.3",
+    "@next/third-parties": "^15.5.31",
     "@sparticuz/chromium": "^138.0.2",
     "@tanstack/react-query": "^5.64.2",
     "@techstark/opencv-js": "^4.9.0-release.3",
@@ -26,11 +26,11 @@
     "gtts": "^0.2.1",
     "js-clipper": "^1.0.1",
     "lucide-react": "^0.509.0",
-    "next": "^15.3.0",
+    "next": "^15.5.31",
     "onnxruntime-web": "^1.18.1",
     "puppeteer-core": "^24.23.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "react": "^19.1.10",
+    "react-dom": "^19.1.10",
     "react-router-dom": "^7.2.0",
     "react-virtualized": "^9.22.6",
     "react-world-flags": "^1.6.0",
