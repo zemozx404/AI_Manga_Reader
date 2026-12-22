@@ -6,11 +6,11 @@ import { headers } from 'next/headers';
 import { TYPE_TTL_SECONDS } from '../../util/MangaList/cache';
 
 export const metadata = {
-  title: 'Manga List - Discover Latest Manga | AI Manga Reader',
-  description: 'Browse the latest manga releases, top-rated series, and fan favorites. Read manga with OCR translation and TTS.',
+  title: 'Manga List - Discover Latest Manga',
+  description: 'Browse the latest manga releases, top-rated series, and fan favorites on ZonaManga. Read manga with OCR translation and TTS.',
   openGraph: {
-    title: 'Manga List - AI Manga Reader',
-    description: 'Browse latest manga, manhwa and manhua with AI-powered features',
+    title: 'Manga List - ZonaManga',
+    description: 'Browse latest manga, manhwa and manhua with AI-powered features on ZonaManga',
     url: 'https://ai-mangareader.vercel.app/manga-list',
   },
 };

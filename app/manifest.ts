@@ -3,9 +3,9 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     "scope": "/", // Added: Defines the navigation scope. Prevents navigation outside the app's domain, enhancing PWA security and user experience.
-    "name": "AI Manga Reader",
-    "short_name": "AI Manga",
-    "description": "Read manga, manhwa, and manhua with AI-powered OCR translation and TTS. Integrated with MangaDex for latest updates and community discussions. Features multiple reading modes, latest activity feeds, and personalized library management.",
+    "name": "ZonaManga",
+    "short_name": "ZonaManga",
+    "description": "ZonaManga: Read manga, manhwa, and manhua with AI-powered OCR translation and TTS. Integrated with MangaDex for latest updates and community discussions. Features multiple reading modes, latest activity feeds, and personalized library management.",
     "start_url": "/", 
     "display": "standalone",
     "display_override": ["browser", "standalone"], // Added: Allows fallback to browser if standalone isn't supported, improving compatibility.

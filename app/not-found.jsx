@@ -43,7 +43,7 @@ export default function Custom404() {
                   className={`text-xs sm:text-sm font-mono ${isDark ? "text-gray-400" : "text-gray-600"
                     }`}
                 >
-                  AI_Manga_Reader.com/404
+                  ZonaManga.com/404
                 </span>
               </div>
               <WifiOff

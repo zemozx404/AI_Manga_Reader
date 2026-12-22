@@ -8,13 +8,39 @@ import {
   ChevronRight,
   Home,
   NotebookTabs,
-  // Download,
   Compass,
+  LogOut,
+  Loader2,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
+import { auth, googleProvider } from "../lib/firebase";
 import ProfilePop from "../Components/TopNavbarComponents/ProfilePop";
 import { useTheme } from "../providers/ThemeContext";
 import Link from "next/link";
+
+function GoogleIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+      />
+    </svg>
+  );
+}
 
 const TopNavbar = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -27,11 +53,58 @@ const TopNavbar = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [breadcrumbs, setBreadcrumbs] = useState([]);
 
+  // Firebase Auth state
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState("");
+
   // Mobile breadcrumb open state
   const [mobileCrumbsOpen, setMobileCrumbsOpen] = useState(true);
 
   useEffect(() => {
     setIsMounted(true);
+  }, []);
+
+  // Listen to Firebase auth state
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthError("");
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleGoogleLogin = useCallback(async () => {
+    setAuthLoading(true);
+    setAuthError("");
+    try {
+      await signInWithPopup(auth, googleProvider);
+      setIsMenuOpen(false);
+    } catch (error) {
+      if (
+        error?.code !== "auth/popup-closed-by-user" &&
+        error?.code !== "auth/cancelled-popup-request"
+      ) {
+        console.error("Google sign-in error:", error);
+        setAuthError("Gagal login dengan Google. Coba lagi.");
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  }, []);
+
+  const handleLogout = useCallback(async () => {
+    setAuthLoading(true);
+    setAuthError("");
+    try {
+      await signOut(auth);
+      setIsMenuOpen(false);
+    } catch (error) {
+      console.error("Sign-out error:", error);
+      setAuthError("Gagal logout. Coba lagi.");
+    } finally {
+      setAuthLoading(false);
+    }
   }, []);
 
   // Update currentPath when pathname changes
@@ -99,18 +172,19 @@ const TopNavbar = () => {
 
   // Conditions for showing breadcrumbs and nav links
   const shouldShowBreadCrumbs =
-    (breadcrumbs.length > 0 &&
-      !["Manga List", "Library", "Search"].includes(breadcrumbs[0].name));
+    breadcrumbs.length > 0 &&
+    !["Manga List", "Library", "Search"].includes(breadcrumbs[0].name);
 
-  const shouldShowNavLinks = !breadcrumbs.some(
+  const isChaptersOrChapter = breadcrumbs.some(
     (crumb) => crumb.name === "Chapters" || crumb.name === "Chapter"
   );
+
+  const shouldShowNavLinks = !isChaptersOrChapter;
 
   const navItems = [
     { path: "/manga-list", name: "Home", icon: Home },
     { path: "/search", name: "Search", icon: Search },
     { path: "/library", name: "Library", icon: NotebookTabs },
-    // { path: "/download", name: "Download", icon: Download },
   ];
 
   if (pathname === "/") return null;
@@ -118,19 +192,42 @@ const TopNavbar = () => {
   return (
     <header
       suppressHydrationWarning
-      className={`fixed backdrop-blur-sm top-0 left-0 right-0 z-[9999] w-full bg-gradient-to-b transition-colors duration-0 ${isDark ? shouldShowNavLinks ? "from-purple-900/10 to-gray-950/30 bg-opacity-80 border-b-purple-400/20 border-b-[1px]" : "from-purple-900/5 to-gray-950/15 bg-opacity-80 border-b-gray-800/30 border-b-[1px]" : shouldShowNavLinks ? "from-purple-200/10 to-gray-200/30 bg-opacity-80 border-b-purple-300/40 border-b-[1px]" : "from-purple-200/5 to-gray-200/15 bg-opacity-80 border-b-purple-300/30 border-b-[1px]"} flex items-center justify-between h-16 sm:h-20 px-4 sm:px-20`}
+      className={`fixed backdrop-blur-sm top-0 left-0 right-0 z-[9999] w-full bg-gradient-to-b transition-colors duration-0 ${
+        isDark
+          ? shouldShowNavLinks
+            ? "from-purple-900/10 to-gray-950/30 bg-opacity-80 border-b-purple-400/20 border-b-[1px]"
+            : "from-purple-900/5 to-gray-950/15 bg-opacity-80 border-b-gray-800/30 border-b-[1px]"
+          : shouldShowNavLinks
+          ? "from-purple-200/10 to-gray-200/30 bg-opacity-80 border-b-purple-300/40 border-b-[1px]"
+          : "from-purple-200/5 to-gray-200/15 bg-opacity-80 border-b-purple-300/30 border-b-[1px]"
+      } flex items-center justify-between gap-2 h-16 sm:h-20 px-4 sm:px-6 xl:px-16`}
     >
       {/* Left Section - Logo and Navigation */}
-      <div className="flex items-center">
-        <Link prefetch={true} href="/" className="flex items-center mr-2">
+      <div className="flex items-center min-w-0 shrink-0">
+        <Link
+          prefetch={true}
+          href="/"
+          className="flex items-center gap-2 mr-3 shrink-0"
+        >
           <Image
-            className="rounded-full w-12 md:w-16"
+            className="rounded-full w-10 h-10 md:w-11 md:h-11"
             src="/logo.svg"
-            width={40}
-            height={40}
-            alt="logo"
+            width={44}
+            height={44}
+            alt="ZonaManga"
             priority
           />
+          <span
+            className={`${
+              shouldShowBreadCrumbs ? "hidden xl:inline" : "hidden sm:inline"
+            } text-lg md:text-xl font-extrabold tracking-tight whitespace-nowrap bg-gradient-to-r ${
+              isDark
+                ? "from-purple-300 via-white to-purple-400"
+                : "from-purple-700 via-purple-900 to-indigo-700"
+            } bg-clip-text text-transparent`}
+          >
+            ZonaManga
+          </span>
         </Link>
 
         {/* Breadcrumbs - Desktop */}
@@ -138,40 +235,40 @@ const TopNavbar = () => {
           <nav
             suppressHydrationWarning
             aria-label="Breadcrumb"
-            className={`hidden lg:flex font-mono absolute text-lg overflow-hidden z-[9999] md:flex items-center select-none px-6 py-3 rounded-xl
-          ${breadcrumbs.some(
-              (crumb) => crumb.name === "Chapters" || crumb.name === "Chapter"
-            )
-                ? "top-[20%] left-[12%]"
-                : "-bottom-[65%] left-0"
-              }
-        `}
+            className={`hidden lg:flex font-mono text-base overflow-hidden z-[9999] items-center select-none px-4 py-2 rounded-xl ${
+              isChaptersOrChapter ? "ml-2" : "absolute -bottom-[65%] left-0"
+            }`}
           >
             <span
-              className={`flex items-center transition-colors duration-200 ${isDark ? "text-gray-100 hover:text-purple-300" : "text-gray-700 hover:text-purple-600"
-                }`}
+              className={`flex items-center transition-colors duration-200 ${
+                isDark
+                  ? "text-gray-100 hover:text-purple-300"
+                  : "text-gray-700 hover:text-purple-600"
+              }`}
             >
-              <Compass strokeWidth={3} className="w-6 h-6 mr-2" />
+              <Compass strokeWidth={3} className="w-5 h-5 mr-2" />
             </span>
             {breadcrumbs.map((crumb, i) => (
               <React.Fragment key={crumb.path}>
                 <ChevronRight
-                  className={`mx-2 w-3 h-3 ${isDark ? "text-gray-100" : "text-gray-600"
-                    }`}
+                  className={`mx-2 w-3 h-3 ${
+                    isDark ? "text-gray-100" : "text-gray-600"
+                  }`}
                   aria-hidden="true"
                 />
                 <Link
                   prefetch={true}
                   href={crumb.path}
                   aria-current={i === breadcrumbs.length - 1 ? "page" : undefined}
-                  className={`transition-colors duration-200 ${i === breadcrumbs.length - 1
-                    ? isDark
-                      ? "text-purple-500 font-semibold"
-                      : "text-purple-700 font-semibold"
-                    : isDark
+                  className={`transition-colors duration-200 whitespace-nowrap ${
+                    i === breadcrumbs.length - 1
+                      ? isDark
+                        ? "text-purple-500 font-semibold"
+                        : "text-purple-700 font-semibold"
+                      : isDark
                       ? "text-gray-300 hover:text-purple-300"
                       : "text-gray-700 hover:text-purple-600"
-                    }`}
+                  }`}
                 >
                   <span
                     style={
@@ -192,48 +289,54 @@ const TopNavbar = () => {
         <nav
           suppressHydrationWarning
           aria-label="Primary"
-          className={`ml-5 space-x-8 transition-colors duration-200 ${shouldShowNavLinks ? "hidden lg:flex" : "hidden"
-            } ${isDark ? "text-gray-300" : "text-gray-700"}`}
+          className={`ml-3 xl:ml-6 space-x-4 xl:space-x-7 transition-colors duration-200 ${
+            shouldShowNavLinks ? "hidden lg:flex" : "hidden"
+          } ${isDark ? "text-gray-300" : "text-gray-700"}`}
         >
           {navItems.map(({ path, name, icon: Icon }) => (
             <Link
               prefetch={true}
               key={path}
               href={path}
-              className={`flex items-center gap-2 text-base justify-center transition-colors duration-0 hover:text-purple-500 ${currentPath === path
-                ? isDark
-                  ? "font-bold text-white"
-                  : "font-bold text-purple-700"
-                : ""
-                }`}
+              className={`flex items-center gap-1.5 text-sm xl:text-base whitespace-nowrap justify-center transition-colors duration-0 hover:text-purple-500 ${
+                currentPath === path
+                  ? isDark
+                    ? "font-bold text-white"
+                    : "font-bold text-purple-700"
+                  : ""
+              }`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4 shrink-0" />
               {name}
             </Link>
           ))}
         </nav>
 
         {/* Mobile Breadcrumb: collapsible single-button -> expands to show trail (mobile only) */}
-
         {shouldShowBreadCrumbs && (
-          <div
-            suppressHydrationWarning
-            className="lg:hidden relative">
+          <div suppressHydrationWarning className="lg:hidden relative">
             <button
               type="button"
               aria-expanded={mobileCrumbsOpen}
               aria-controls="mobile-breadcrumb-panel"
               onClick={() => setMobileCrumbsOpen((v) => !v)}
-              className={`flex items-center  rounded-full transition-colors duration-150 ${isDark ? "bg-gray-800/30 " : "bg-white/40 border border-gray-200/50"}`}
+              className={`flex items-center rounded-full transition-colors duration-150 ${
+                isDark
+                  ? "bg-gray-800/30"
+                  : "bg-white/40 border border-gray-200/50"
+              }`}
             >
               <Compass strokeWidth={1.5} className="w-6 h-6" />
             </button>
 
-            {/* Slide-out panel showing full crumbs (appears to the right of button) */}
             {mobileCrumbsOpen && (
               <div
                 id="mobile-breadcrumb-panel"
-                className={`absolute top-0 left-full ml-2 -mt-2 py-1 z-30 min-w-fit rounded-full shadow-lg overflow-hidden  ${isDark ? "bg-[#0f001a] border border-gray-800/80 backdrop-blur-xl" : "bg-white/40 border border-gray-200/50"}`}
+                className={`absolute top-0 left-full ml-2 -mt-2 py-1 z-30 min-w-fit rounded-full shadow-lg overflow-hidden ${
+                  isDark
+                    ? "bg-[#0f001a] border border-gray-800/80 backdrop-blur-xl"
+                    : "bg-white/40 border border-gray-200/50"
+                }`}
                 role="dialog"
                 aria-label="Breadcrumbs"
               >
@@ -241,28 +344,35 @@ const TopNavbar = () => {
                   {breadcrumbs.map((crumb, i) => (
                     <React.Fragment key={crumb.path}>
                       <ChevronRight
-                        className={`mx-2 w-3 h-3 ${isDark ? "text-gray-100" : "text-gray-600"
-                          }`}
+                        className={`mx-2 w-3 h-3 ${
+                          isDark ? "text-gray-100" : "text-gray-600"
+                        }`}
                         aria-hidden="true"
                       />
                       <Link
                         prefetch={true}
                         href={crumb.path}
-                        aria-current={i === breadcrumbs.length - 1 ? "page" : undefined}
-                        className={`transition-colors duration-200 ${i === breadcrumbs.length - 1
-                          ? isDark
-                            ? "text-purple-500 font-semibold"
-                            : "text-purple-700 font-semibold"
-                          : isDark
+                        aria-current={
+                          i === breadcrumbs.length - 1 ? "page" : undefined
+                        }
+                        className={`transition-colors duration-200 ${
+                          i === breadcrumbs.length - 1
+                            ? isDark
+                              ? "text-purple-500 font-semibold"
+                              : "text-purple-700 font-semibold"
+                            : isDark
                             ? "text-gray-300 hover:text-purple-300"
                             : "text-gray-700 hover:text-purple-600"
-                          }`}
+                        }`}
                       >
                         <span
                           style={
                             isDark
                               ? { textShadow: "2px 2px 4px rgba(0, 0, 0, 0.6)" }
-                              : { textShadow: "1px 1px 4px rgba(255, 255, 255, 0.5)" }
+                              : {
+                                  textShadow:
+                                    "1px 1px 4px rgba(255, 255, 255, 0.5)",
+                                }
                           }
                         >
                           {crumb.name === "Manga List" ? "Home" : crumb.name}
@@ -275,67 +385,131 @@ const TopNavbar = () => {
             )}
           </div>
         )}
-        {/* Hamburger Menu - Mobile */}
-        {!shouldShowBreadCrumbs && <button
-          onClick={toggleMenu}
-          type="button"
-          title={isMenuOpen ? "Close menu" : "Open menu"}
-          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-          className={`transition-colors duration-0 lg:hidden ${isDark ? "text-white" : "text-gray-900"
-            }`}
-        >
-          {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>}
 
+        {/* Hamburger Menu - Mobile */}
+        {!shouldShowBreadCrumbs && (
+          <button
+            onClick={toggleMenu}
+            type="button"
+            title={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            className={`transition-colors duration-0 lg:hidden ${
+              isDark ? "text-white" : "text-gray-900"
+            }`}
+          >
+            {isMenuOpen ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
+          </button>
+        )}
       </div>
 
       {/* Mobile Menu - Dropdown */}
       {isMenuOpen && (
         <div
-          className={`absolute top-16 lg:hidden left-0 w-full ${isDark ? "bg-gray-950/90" : "bg-gray-100/90"
-            } backdrop-blur-md flex flex-col items-center py-4`}
+          className={`absolute top-16 lg:hidden left-0 w-full ${
+            isDark ? "bg-gray-950/95" : "bg-gray-100/95"
+          } backdrop-blur-md flex flex-col items-center py-4 px-6 gap-2 border-b ${
+            isDark ? "border-purple-500/20" : "border-purple-300/30"
+          }`}
         >
+          <span
+            className={`text-sm font-bold tracking-wide mb-1 ${
+              isDark ? "text-purple-300" : "text-purple-700"
+            }`}
+          >
+            ZonaManga
+          </span>
           {navItems.slice(0, 3).map(({ path, name }) => (
             <Link
               prefetch={true}
               key={path}
               href={path}
-              className={`py-2 font-medium ${isDark ? "text-white" : "text-gray-900"
-                } ${isDark ? "hover:text-purple-400" : "hover:text-purple-600"}`}
+              onClick={() => setIsMenuOpen(false)}
+              className={`py-2 font-medium ${
+                isDark ? "text-white" : "text-gray-900"
+              } ${isDark ? "hover:text-purple-400" : "hover:text-purple-600"}`}
             >
               {name}
             </Link>
           ))}
+          <div className="w-full max-w-xs pt-2 mt-1 border-t border-white/10">
+            {user ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={authLoading}
+                className={`w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium ${
+                  isDark
+                    ? "bg-red-500/15 text-red-300 border border-red-500/30"
+                    : "bg-red-50 text-red-700 border border-red-200"
+                }`}
+              >
+                {authLoading ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <LogOut size={16} />
+                )}
+                <span>Logout ({user.displayName || "Akun"})</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                disabled={authLoading}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white text-gray-900 hover:bg-gray-100 border border-gray-300"
+              >
+                {authLoading ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <GoogleIcon className="w-4 h-4 shrink-0" />
+                )}
+                <span>Login dengan Google</span>
+              </button>
+            )}
+          </div>
         </div>
       )}
-      <div className=" flex justify-center items-center w-fit min-w-fit">
+
+      {/* Right Section - Search, Auth CTA, and Profile */}
+      <div className="flex justify-end items-center min-w-0 flex-1">
         {/* Mobile Search Toggle */}
         <button
           onClick={toggleSearch}
+          type="button"
           aria-label={isSearchOpen ? "Close search" : "Open search"}
-          className={`mr-2 transition-colors duration-0 lg:hidden ${isDark ? "text-white" : "text-gray-900"
-            }`}
+          className={`mr-2 transition-colors duration-0 lg:hidden ${
+            isDark ? "text-white" : "text-gray-900"
+          }`}
         >
           <Search className="w-6 h-6" />
         </button>
+
         {/* Mobile Search Bar - Fullscreen */}
         {isSearchOpen && (
           <div
-            className={`lg:hidden absolute top-16 left-0 w-full ${isDark ? "bg-gray-950/90" : "bg-gray-100/90"
-              } backdrop-blur-md px-4 py-4`}
+            className={`lg:hidden absolute top-16 left-0 w-full ${
+              isDark ? "bg-gray-950/90" : "bg-gray-100/90"
+            } backdrop-blur-md px-4 py-4`}
           >
             <div className="relative">
               <div
-                className={`absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none transition-colors ${isDark ? "brightness-200 opacity-60" : "text-gray-500"
-                  }`}
+                className={`absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none transition-colors ${
+                  isDark ? "brightness-200 opacity-60" : "text-gray-500"
+                }`}
               >
                 <Search className="w-4 h-4" />
               </div>
               <input
                 type="text"
                 ref={searchInputRef}
-                className={`block w-full pl-10 transition-colors duration-0 pr-3 py-2 rounded-full text-sm focus:outline-none focus:ring-2 ${isDark ? "bg-gray-800 text-white placeholder-gray-400 focus:ring-purple-500" : "bg-gray-200 text-gray-900 placeholder-gray-600 focus:ring-purple-700"
-                  }`}
+                className={`block w-full pl-10 transition-colors duration-0 pr-3 py-2 rounded-full text-sm focus:outline-none focus:ring-2 ${
+                  isDark
+                    ? "bg-gray-800 text-white placeholder-gray-400 focus:ring-purple-500"
+                    : "bg-gray-200 text-gray-900 placeholder-gray-600 focus:ring-purple-700"
+                }`}
                 placeholder="Search Manga"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -347,42 +521,74 @@ const TopNavbar = () => {
         )}
 
         {/* Right - Controls and Profile */}
-        <div className="flex items-center w-fit space-x-2">
-          {/* Center Search + Right Profile */}
-          <div className="flex flex-row w-full justify-center items-center gap-5">
-            <div className="hidden lg:flex flex-1 w-96 mx-8 relative group">
-              <div
-                className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors ${isDark ? "text-gray-500 group-focus-within:text-purple-400" : "text-gray-400 group-focus-within:text-purple-500"
-                  }`}
-              >
-                <Search className="w-4 h-4" />
-              </div>
-              <input
-                ref={searchInputRef}
-                type="text"
-                className={`w-full pl-11 pr-12 py-3 rounded-xl text-sm transition-all duration-0 outline-none shadow-lg ${isDark
+        <div className="flex items-center gap-2 xl:gap-4 min-w-0">
+          {/* Desktop Search */}
+          <div className="hidden lg:flex w-52 xl:w-80 relative group shrink">
+            <div
+              className={`absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none transition-colors ${
+                isDark
+                  ? "text-gray-500 group-focus-within:text-purple-400"
+                  : "text-gray-400 group-focus-within:text-purple-500"
+              }`}
+            >
+              <Search className="w-4 h-4" />
+            </div>
+            <input
+              ref={searchInputRef}
+              type="text"
+              className={`w-full pl-10 pr-16 py-2.5 rounded-xl text-sm transition-all duration-0 outline-none shadow-lg ${
+                isDark
                   ? "bg-gray-900/70 border border-gray-700/50 text-white placeholder-gray-400 focus:bg-gray-900/90 focus:border-purple-500/70 focus:ring-2 focus:ring-purple-500/30 focus:shadow-purple-500/5"
                   : "bg-white/70 border border-gray-300/50 text-gray-900 placeholder-gray-500 focus:bg-white focus:border-purple-500/70 focus:ring-2 focus:ring-purple-500/30 focus:shadow-purple-500/20"
-                  } focus:shadow-xl`}
-                placeholder="Search for manga..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={handleSearch}
-                aria-label="Search manga"
-              />
-              <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                <kbd
-                  className={`px-2 py-1 text-xs rounded-md font-mono ${isDark
+              } focus:shadow-xl`}
+              placeholder="Search for manga..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={handleSearch}
+              aria-label="Search manga"
+            />
+            <div className="absolute inset-y-0 right-0 pr-2.5 hidden xl:flex items-center pointer-events-none">
+              <kbd
+                className={`px-2 py-0.5 text-xs rounded-md font-mono ${
+                  isDark
                     ? "bg-gray-800/80 text-gray-400 border border-gray-600/50"
                     : "bg-gray-200/80 text-gray-500 border border-gray-300/50"
-                    }`}
-                >
-                  ⌘ + K
-                </kbd>
-              </div>
+                }`}
+              >
+                ⌘ + K
+              </kbd>
             </div>
           </div>
-          <ProfilePop />
+
+          {/* Login dengan Google button on navbar when logged out */}
+          {!user && (
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              disabled={authLoading}
+              className={`hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-150 disabled:opacity-60 shadow-md ${
+                isDark
+                  ? "bg-white hover:bg-gray-100 text-gray-900"
+                  : "bg-white hover:bg-gray-50 text-gray-900 border border-gray-300"
+              }`}
+            >
+              {authLoading ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <GoogleIcon className="w-4 h-4 shrink-0" />
+              )}
+              <span>Login dengan Google</span>
+            </button>
+          )}
+
+          {/* Profile Menu (shows Google avatar + name when logged in, Logout inside popup) */}
+          <ProfilePop
+            user={user}
+            authLoading={authLoading}
+            authError={authError}
+            onGoogleLogin={handleGoogleLogin}
+            onLogout={handleLogout}
+          />
         </div>
       </div>
     </header>

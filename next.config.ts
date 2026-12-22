@@ -45,6 +45,10 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "forums.mangadex.org"
+      },
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com"
       }
     ],
   },

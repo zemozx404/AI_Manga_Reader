@@ -43,7 +43,7 @@ const LandingContent = () => {
               </h1>
 
               <p className="mt-4 text-lg text-gray-300 max-w-2xl">
-                AI Manga Reader delivers a clean, fast, and private reading experience. High-quality scans, smart
+                ZonaManga delivers a clean, fast, and private reading experience. High-quality scans, smart
                 navigation, and cross-device sync — all available for free with zero interruptions.
               </p>
 
@@ -126,7 +126,7 @@ const LandingContent = () => {
 
         {/* FEATURES */}
         <div id="features" className="mt-14 lg:mt-18 max-w-6xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">What makes AI Manga Reader great</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-white">What makes ZonaManga great</h2>
           <p className="mt-2 text-gray-300 max-w-2xl">
             Carefully crafted reading experience with performance and clarity in mind. A gentle purple aesthetic with
             subtle yellow accents keeps your focus on the story.
@@ -250,7 +250,7 @@ const LandingContent = () => {
         <footer className="mt-16 pt-10 border-t border-white/10 max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="text-sm text-gray-400">
-              © AI Manga Reader {new Date().getFullYear()} — Read freely, safely.
+              © ZonaManga {new Date().getFullYear()} — Read freely, safely.
             </div>
 
             <div className="flex gap-4">

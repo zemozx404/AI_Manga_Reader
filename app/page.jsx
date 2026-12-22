@@ -223,15 +223,18 @@ GOTOHomeButton.displayName = "GOTOHomeButton";
 
 const LOGO = React.memo(() => (
   <div className="flex justify-center mb-10">
-    <Link href="/" className="inline-block">
+    <Link href="/" className="inline-flex flex-col items-center gap-3">
       <Image
         src="/logo.svg"
         width={260}
         height={260}
-        alt="AI_Manga_Reader"
-        className="h-40 w-auto"
+        alt="ZonaManga"
+        className="h-36 w-auto"
         priority
       />
+      <span className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-purple-300 via-white to-purple-400 bg-clip-text text-transparent">
+        ZonaManga
+      </span>
     </Link>
   </div>
 ));

@@ -16,22 +16,22 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 const AnalyticsClient = dynamic(() => import("./Components/AnalyticsClient"));
 
 const BASE_URL = "https://ai-mangareader.vercel.app";
-const SITE_NAME = "AI Manga Reader";
-const DEFAULT_TITLE = "AI Manga Reader — Read Manga, Manhwa & Manhua with OCR & TTS";
+const SITE_NAME = "ZonaManga";
+const DEFAULT_TITLE = "ZonaManga — Read Manga, Manhwa & Manhua with OCR & TTS";
 const DEFAULT_DESCRIPTION =
-  "AI Manga Reader: Browse, read, translate and listen to manga, manhwa and manhua. OCR translations, TTS, MangaDex integration, Latest Activity feed, and multiple reading modes.";
+  "ZonaManga: Browse, read, translate and listen to manga, manhwa and manhua. OCR translations, TTS, MangaDex integration, Latest Activity feed, and multiple reading modes.";
 
 export const metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
     default: DEFAULT_TITLE,
-    template: '%s | AI Manga Reader',
+    template: '%s | ZonaManga',
   },
   description: DEFAULT_DESCRIPTION,
-  keywords: "manga, manhwa, manhua, manga reader, OCR, translation, TTS, MangaDex, read manga online, manga list",
-  authors: [{ name: "AI Manga Reader" }],
-  creator: "AI Manga Reader",
-  publisher: "AI Manga Reader",
+  keywords: "ZonaManga, manga, manhwa, manhua, manga reader, OCR, translation, TTS, MangaDex, read manga online, manga list",
+  authors: [{ name: "ZonaManga" }],
+  creator: "ZonaManga",
+  publisher: "ZonaManga",
   formatDetection: {
     email: false,
     address: false,
@@ -49,7 +49,7 @@ export const metadata = {
         url: `${BASE_URL}/logo.svg`,
         width: 1200,
         height: 630,
-        alt: "AI Manga Reader — Read and Translate Manga",
+        alt: "ZonaManga — Read and Translate Manga",
       },
     ],
   },
@@ -57,7 +57,7 @@ export const metadata = {
     card: "summary_large_image",
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-    site: "@AIMangaReader",
+    site: "@ZonaManga",
     images: [`${BASE_URL}/logo.svg`],
   },
   robots: {

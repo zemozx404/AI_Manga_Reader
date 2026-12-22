@@ -1,8 +1,8 @@
 {
     "scope": "/", 
-    "name": "AI Manga Reader",
-    "short_name": "AI Manga",
-    "description": "Read manga, manhwa, and manhua with AI-powered OCR translation and TTS. Integrated with MangaDex for latest updates and community discussions. Features multiple reading modes, latest activity feeds, and personalized library management.",
+    "name": "ZonaManga",
+    "short_name": "ZonaManga",
+    "description": "ZonaManga: Read manga, manhwa, and manhua with AI-powered OCR translation and TTS. Integrated with MangaDex for latest updates and community discussions. Features multiple reading modes, latest activity feeds, and personalized library management.",
     "start_url": "/", 
     "display": "standalone",
     "display_override": ["browser", "standalone"], 
